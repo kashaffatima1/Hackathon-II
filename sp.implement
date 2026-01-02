@@ -1,0 +1,264 @@
+# Phase I Implementation Plan: In-Memory Python Console Todo Application
+
+## 1. Implementation Instructions
+
+### 1.1 Project Setup
+- Create the project structure as defined in `/sp.plan`
+- Set up Python virtual environment
+- Ensure Python 3.8+ is available
+- No external dependencies beyond standard library
+
+### 1.2 Implementation Target: `/ast/main.py`
+- Implement all Phase I tasks defined in `/sp.task`
+- Follow CLI command definitions strictly
+- Create a main application class to manage the application lifecycle
+
+### 1.3 Core Implementation Requirements
+
+#### 1.3.1 In-Memory Task Storage Initialization
+- Initialize empty dictionary/collection for tasks at program start
+- Structure: Dictionary with task ID as key, Task object as value
+- Generate unique IDs for each new task (sequential numbering or UUID)
+- Store task attributes: id, title, description, status, priority, created_at, due_date
+
+#### 1.3.2 CLI Command Implementation
+Implement the following commands exactly as specified in `/sp.task`:
+
+**Add Task Command**:
+- Command: `add "task title" [optional description] [priority] [due_date]`
+- Validate title is provided
+- Generate unique ID for new task
+- Set default status to "pending"
+- Set default priority to "medium"
+- Store creation timestamp
+- Return success message with new task ID
+
+**List Tasks Command**:
+- Command: `list [status_filter] [priority_filter]`
+- Display all tasks or filtered subset based on optional parameters
+- Format output as a table with ID, title, status, priority, due date
+- Handle empty list case gracefully
+
+**Update Task Command**:
+- Command: `update <task_id> [field=value] [field=value]...`
+- Validate task ID exists
+- Update specified fields only
+- Return success message
+
+**Delete Task Command**:
+- Command: `delete <task_id>`
+- Validate task ID exists
+- Remove task from storage
+- Return confirmation message
+
+**Complete Task Command**:
+- Command: `complete <task_id>`
+- Validate task ID exists
+- Change status to "completed"
+- Return success message
+
+**Pending Task Command**:
+- Command: `pending <task_id>`
+- Validate task ID exists and is completed
+- Change status to "pending"
+- Return success message
+
+**Help Command**:
+- Command: `help [command]`
+- Display help information for all commands or specific command
+
+**Exit Command**:
+- Command: `exit` or `quit`
+- Exit application gracefully
+
+#### 1.3.3 Input Validation
+- Validate command syntax before processing
+- Check required parameters are provided
+- Validate task IDs exist before operations
+- Ensure data types match expected formats
+- Validate priority values (low/medium/high)
+- Validate date format (YYYY-MM-DD) for due dates
+
+#### 1.3.4 Error Handling
+- Implement error handling as per `/sp.task` specifications
+- Provide clear, user-friendly error messages
+- Handle invalid commands gracefully
+- Handle non-existent task references
+- Handle invalid input parameters
+- Ensure application doesn't crash on errors
+
+#### 1.3.5 User Message Display
+- Display clear messages for each action:
+  - "Task added successfully with ID: [id]"
+  - "Task [id] deleted successfully"
+  - "Task [id] updated successfully"
+  - "Task [id] marked as completed"
+  - "Task [id] marked as pending"
+- Show appropriate error messages for failed operations
+
+## 2. Testing Instructions
+
+### 2.1 Interactive CLI Testing
+- Run the application using `python /ast/main.py`
+- Test each CLI command interactively at the command prompt
+
+### 2.2 Command Verification Tests
+
+#### 2.2.1 Add Task Test
+- Execute: `add "Test task" "Description" high 2026-12-31`
+- Verify: Task appears in memory with correct attributes
+- Verify: Unique ID is auto-generated
+- Verify: Status is "pending" by default
+- Verify: Success message is displayed
+
+#### 2.2.2 List Tasks Test
+- Execute: `list`
+- Verify: All tasks are displayed in formatted table
+- Execute: `list completed`
+- Verify: Only completed tasks are displayed
+- Execute: `list pending`
+- Verify: Only pending tasks are displayed
+- Execute: `list all`
+- Verify: All tasks are displayed
+- Test with empty task list
+
+#### 2.2.3 Update Task Test
+- Execute: `update 1 title="Updated title"`
+- Verify: Task title is updated in memory
+- Execute: `update 1 status=completed priority=high`
+- Verify: Multiple fields can be updated simultaneously
+- Verify: Success message is displayed
+
+#### 2.2.4 Delete Task Test
+- Execute: `delete 1`
+- Verify: Task is removed from memory
+- Execute: `list`
+- Verify: Task no longer appears in list
+- Verify: Confirmation message is displayed
+
+#### 2.2.5 Complete Task Test
+- Execute: `complete 1`
+- Verify: Task status changes to "completed"
+- Execute: `list`
+- Verify: Task shows as completed
+- Verify: Success message is displayed
+
+#### 2.2.6 Invalid Input Tests
+- Execute: `add`
+- Verify: Appropriate error message for missing parameters
+- Execute: `delete 999`
+- Verify: Error message for non-existent task
+- Execute: `invalidcommand`
+- Verify: Error message for unknown command
+- Execute: `update 1 priority=invalid`
+- Verify: Error message for invalid priority
+
+### 2.3 Error Handling Verification
+- Test all error scenarios from `/sp.task`
+- Verify application doesn't crash on invalid inputs
+- Verify all error messages are clear and helpful
+- Verify application continues operation after errors
+
+### 2.4 Application Lifecycle Test
+- Start the application
+- Perform multiple operations
+- Exit using `exit` command
+- Verify clean termination
+
+## 3. Acceptance Criteria
+
+### 3.1 Functional Requirements
+- [ ] All CLI commands execute without errors
+- [ ] Task CRUD operations work as specified
+- [ ] In-memory storage maintains data during session
+- [ ] Task IDs are auto-generated and unique
+- [ ] Task attributes are properly stored and retrieved
+
+### 3.2 User Experience Requirements
+- [ ] CLI interaction matches Phase I specifications
+- [ ] Clear messages are displayed for all actions
+- [ ] Error messages are user-friendly and informative
+- [ ] Help system provides adequate guidance
+
+### 3.3 Quality Requirements
+- [ ] No errors crash the application
+- [ ] Program starts, runs, and exits cleanly
+- [ ] All task actions are deterministic and testable
+- [ ] Performance remains acceptable with multiple tasks
+
+### 3.4 Compliance Requirements
+- [ ] No file or database persistence implemented
+- [ ] All operations are in-memory only
+- [ ] No out-of-scope features are implemented
+- [ ] Project constitution constraints are followed
+
+## 4. File & Folder Placement
+
+### 4.1 Implementation Target
+- **Primary File**: `/ast/main.py` - Main application implementation
+- **Reference Files**:
+  - `/sp.constitution.md` - Project governance
+  - `/sp.plan` - System design plan
+  - `/sp.task` - Task-level specifications
+
+### 4.2 Directory Structure
+```
+project-root/
+├── /sp.implement           # This file (Implementation plan)
+├── /sp.constitution.md    # Project constitution
+├── /sp.plan              # System design plan
+├── /sp.task              # Task specifications
+├── /ast/                 # Implementation directory
+│   └── main.py           # Main application file
+└── history/              # History and documentation
+    └── prompts/          # Prompt history records
+```
+
+## 5. Implementation Steps
+
+### Step 1: Set up project structure
+- Create `/ast` directory
+- Create empty `/ast/main.py` file
+
+### Step 2: Implement data model
+- Define Task class with required attributes
+- Implement data validation methods
+
+### Step 3: Implement in-memory storage
+- Create TaskManager class
+- Implement CRUD operations
+- Add validation and error handling
+
+### Step 4: Implement CLI handler
+- Create CLI class/command parser
+- Implement command processing methods
+- Add user input/output handling
+
+### Step 5: Implement main application loop
+- Create main application class
+- Integrate all components
+- Implement startup and shutdown logic
+
+### Step 6: Testing and validation
+- Test all commands interactively
+- Verify error handling
+- Validate acceptance criteria
+
+## 6. Quality Assurance Checklist
+
+### Before Implementation
+- [ ] Review `/sp.task` for all required functionality
+- [ ] Confirm understanding of `/sp.plan` architecture
+- [ ] Verify project constitution constraints
+
+### During Implementation
+- [ ] Follow task specifications exactly
+- [ ] Implement error handling as specified
+- [ ] Maintain in-memory only approach
+- [ ] Use clear, user-friendly messages
+
+### After Implementation
+- [ ] Test all commands interactively
+- [ ] Verify all acceptance criteria are met
+- [ ] Confirm no out-of-scope features are implemented
+- [ ] Validate application stability and error handling

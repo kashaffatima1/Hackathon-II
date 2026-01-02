@@ -1,0 +1,234 @@
+# Phase I Task-Level Specification: In-Memory Python Console Todo Application
+
+## 1. Task Definition Table
+
+| ID | Name | Description | Priority | CLI Command | Input/Output Format | Preconditions | Postconditions |
+|---|------|-------------|----------|-------------|-------------------|---------------|----------------|
+| T001 | Initialize Application | Start the CLI application and set up in-memory storage | High | N/A | Output: Welcome message and command prompt | Python environment available | Application ready for commands, empty task collection initialized |
+| T002 | Add Task | Create a new task with title and optional details | High | `add "title" [description] [priority] [due_date]` | Input: Task details; Output: Success message with new task ID | Valid command format, title provided | New task added to in-memory collection with unique ID |
+| T003 | List Tasks | Display all tasks or filtered subset | High | `list [status] [priority]` | Input: Optional filters; Output: Formatted task list | Task collection exists | Task list displayed to user |
+| T004 | Update Task | Modify existing task details | High | `update <id> [field=value]` | Input: Task ID and field updates; Output: Success message | Task with given ID exists | Task details updated in memory |
+| T005 | Delete Task | Remove a task from the collection | High | `delete <id>` | Input: Task ID; Output: Confirmation message | Task with given ID exists | Task removed from in-memory collection |
+| T006 | Mark Task Complete | Change task status to completed | High | `complete <id>` | Input: Task ID; Output: Success message | Task with given ID exists | Task status updated to "completed" |
+| T007 | Mark Task Pending | Change completed task back to pending | Medium | `pending <id>` | Input: Task ID; Output: Success message | Task with given ID exists and is completed | Task status updated to "pending" |
+| T008 | Show Help | Display available commands and usage | Medium | `help [command]` | Input: Optional command; Output: Help text | Application running | Help information displayed |
+| T009 | Exit Application | Terminate the application gracefully | Medium | `exit` or `quit` | Input: None; Output: Goodbye message | Application running | Application terminates cleanly |
+| T010 | Validate Input | Check command syntax and parameters | High | All commands | Input: Command string; Output: Validation result | Command entered | Valid command processed or error displayed |
+
+## 2. CLI Commands Tasks
+
+### 2.1 Add Task (T002)
+- **Purpose**: Create a new task with specified details
+- **Command**: `add "task title" [optional description] [priority] [due_date]`
+- **Parameters**:
+  - title (required): Task title in quotes if multi-word
+  - description (optional): Task description
+  - priority (optional): low/medium/high (defaults to medium)
+  - due_date (optional): YYYY-MM-DD format
+- **Success Output**: "Task added successfully with ID: [id]"
+- **Validation**: Title must not be empty, priority must be valid if provided
+
+### 2.2 List Tasks (T003)
+- **Purpose**: Display tasks with optional filtering
+- **Command**: `list [status_filter] [priority_filter]`
+- **Parameters**:
+  - status_filter (optional): all/pending/completed (defaults to all)
+  - priority_filter (optional): all/low/medium/high (defaults to all)
+- **Success Output**: Formatted table of tasks with ID, title, status, priority, due date
+- **Validation**: Filters must be valid if provided
+
+### 2.3 Update Task (T004)
+- **Purpose**: Modify existing task attributes
+- **Command**: `update <task_id> [field=value] [field=value]...`
+- **Parameters**:
+  - task_id (required): Valid task identifier
+  - field=value (optional): One or more field-value pairs to update
+- **Success Output**: "Task [id] updated successfully"
+- **Validation**: Task ID must exist, field names must be valid
+
+### 2.4 Delete Task (T005)
+- **Purpose**: Remove a task from the collection
+- **Command**: `delete <task_id>`
+- **Parameters**:
+  - task_id (required): Valid task identifier
+- **Success Output**: "Task [id] deleted successfully"
+- **Validation**: Task ID must exist
+
+### 2.5 Mark Task Complete (T006)
+- **Purpose**: Update task status to completed
+- **Command**: `complete <task_id>`
+- **Parameters**:
+  - task_id (required): Valid task identifier
+- **Success Output**: "Task [id] marked as completed"
+- **Validation**: Task ID must exist
+
+### 2.6 Mark Task Pending (T007)
+- **Purpose**: Update task status back to pending
+- **Command**: `pending <task_id>`
+- **Parameters**:
+  - task_id (required): Valid task identifier
+- **Success Output**: "Task [id] marked as pending"
+- **Validation**: Task ID must exist and be completed
+
+## 3. Data Handling Tasks
+
+### 3.1 In-Memory Storage Initialization (T001)
+- **Purpose**: Set up the in-memory data structure to store tasks
+- **Implementation**: Initialize empty dictionary/collection for tasks
+- **Structure**: Dictionary with task ID as key, Task object as value
+- **Lifecycle**: Exists only during application runtime
+- **Constraints**: No file or database persistence
+
+### 3.2 Task ID Auto-Generation
+- **Purpose**: Create unique identifiers for new tasks
+- **Method**: Sequential numbering or UUID generation
+- **Format**: String identifier unique within session
+- **Validation**: Ensure no duplicates within memory
+
+### 3.3 Task Status Updates
+- **Purpose**: Manage task status transitions (pending ↔ completed)
+- **Valid States**: "pending", "completed"
+- **Validation**: Only allow transitions between valid states
+- **Behavior**: Update status field without affecting other attributes
+
+### 3.4 Task Validation Rules
+- **Title Required**: Task must have non-empty title
+- **Priority Validation**: Only allow low/medium/high values
+- **Date Format**: Due dates must follow YYYY-MM-DD format
+- **ID Uniqueness**: Prevent duplicate task IDs
+
+## 4. Error Handling Tasks
+
+### 4.1 Invalid Input Detection
+- **Purpose**: Identify and handle malformed commands
+- **Detection**: Validate command syntax and parameter format
+- **Response**: Display user-friendly error message
+- **Recovery**: Return to command prompt without terminating
+
+### 4.2 Duplicate Task Prevention
+- **Purpose**: Prevent creation of tasks with identical IDs
+- **Detection**: Check ID uniqueness before creation
+- **Response**: Generate new ID if collision detected
+- **Behavior**: Ensure all tasks have unique identifiers
+
+### 4.3 Non-Existent Task Reference Handling
+- **Purpose**: Handle operations on tasks that don't exist
+- **Detection**: Validate task ID exists before operations
+- **Response**: Display "Task not found" error
+- **Recovery**: Return to command prompt
+
+### 4.4 General Error Handling
+- **User-Friendly Messages**: Clear, actionable error descriptions
+- **Graceful Degradation**: Application continues after errors
+- **No Crashes**: Handle all exceptions without termination
+- **Informative Feedback**: Suggest corrections when possible
+
+## 5. User Interaction Tasks
+
+### 5.1 CLI Prompt Sequence
+- **Startup Flow**:
+  1. Display welcome message
+  2. Show available commands summary
+  3. Enter command processing loop
+  4. Display prompt (`todo> `)
+  5. Wait for user input
+
+### 5.2 Confirmation Messages
+- **Add Task**: "Task added successfully with ID: [id]"
+- **Delete Task**: "Task [id] deleted successfully"
+- **Update Task**: "Task [id] updated successfully"
+- **Status Change**: "Task [id] marked as [status]"
+
+### 5.3 Navigation Commands
+- **Help Command**: `help` or `help [command]`
+  - Displays general help or specific command help
+  - Includes syntax and parameter information
+- **Exit Command**: `exit` or `quit`
+  - Displays goodbye message
+  - Terminates application cleanly
+- **Command Prompt**: `todo> ` for all user input
+
+## 6. Testing & Verification Tasks
+
+### 6.1 Task Verification Process
+- **T001 (Initialize)**: Verify application starts and shows prompt
+  - Success: Welcome message displayed, prompt ready
+  - Failure: Application crashes or doesn't start
+
+- **T002 (Add Task)**: Verify task creation works
+  - Success: Task appears in list, unique ID assigned
+  - Failure: Error message for invalid input
+
+- **T003 (List Tasks)**: Verify task display works
+  - Success: Formatted list shows all/filtered tasks
+  - Failure: Error for invalid filters
+
+- **T004 (Update Task)**: Verify task modification works
+  - Success: Task details updated in memory
+  - Failure: Error for non-existent task
+
+- **T005 (Delete Task)**: Verify task removal works
+  - Success: Task no longer in collection
+  - Failure: Error for non-existent task
+
+- **T006 (Mark Complete)**: Verify status change works
+  - Success: Task status updated to completed
+  - Failure: Error for non-existent task
+
+### 6.2 Success/Failure Conditions
+
+#### Success Conditions:
+- All commands execute without errors
+- Data remains consistent in memory
+- Error handling works appropriately
+- User experience is smooth and intuitive
+- All Phase I constraints are maintained
+
+#### Failure Conditions:
+- Application crashes during operation
+- Data corruption in memory
+- Commands don't work as specified
+- Out-of-scope features are implemented
+- Performance degrades with many tasks
+
+### 6.3 Test Cases
+
+#### Basic Functionality Tests:
+1. **Add Task Test**: Add task, verify it appears in list
+2. **List Tasks Test**: Add multiple tasks, verify listing works
+3. **Update Task Test**: Update task details, verify changes persist
+4. **Delete Task Test**: Delete task, verify it's removed
+5. **Status Change Test**: Change task status, verify update
+
+#### Edge Case Tests:
+1. **Empty List Test**: List tasks when none exist
+2. **Invalid ID Test**: Try operations on non-existent tasks
+3. **Malformed Command Test**: Enter invalid commands
+4. **Large Task Count Test**: Add many tasks, verify performance
+
+#### Error Handling Tests:
+1. **Missing Parameters**: Try commands without required parameters
+2. **Invalid Parameters**: Try commands with invalid values
+3. **Invalid Task ID**: Try operations on non-existent tasks
+4. **Invalid Status**: Try to set invalid status values
+
+## 7. Additional Notes
+
+### 7.1 Out-of-Scope Features
+- **No File Persistence**: Data is lost when application exits
+- **No Database**: No external data storage
+- **No Web Interface**: CLI only
+- **No AI Features**: No natural language processing
+- **No Multi-user Support**: Single-user operation only
+
+### 7.2 Implementation Constraints
+- **In-Memory Only**: All data exists only during runtime
+- **Console Interface**: Text-based interaction only
+- **Single Session**: No data sharing between sessions
+- **Python Implementation**: Using standard Python libraries only
+
+### 7.3 Quality Standards
+- **Deterministic Behavior**: Same inputs produce same outputs
+- **Clear Error Messages**: Users understand what went wrong
+- **Responsive Interface**: Commands execute quickly
+- **Data Integrity**: Task data remains consistent during operations

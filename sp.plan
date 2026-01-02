@@ -1,0 +1,245 @@
+# Phase I System Design and Plan: In-Memory Python Console Todo Application
+
+## 1. Phase I System Overview
+
+Phase I will implement a console-based todo application in Python with in-memory storage. The application will allow users to manage tasks through command-line interface commands. The system will provide core todo functionality while adhering to the project constraints of no persistent storage, no web interface, and no AI chatbot functionality.
+
+### High-Level Architecture (Text-Based)
+```
+┌─────────────────┐    ┌──────────────────┐    ┌──────────────────┐
+│   CLI Layer     │───▶│ Business Logic   │───▶│ In-Memory        │
+│ (Command       │    │ (Task Manager   │    │ Storage Layer    │
+│  Handler)      │    │  Module)        │    │ (Task Data      │
+└─────────────────┘    └──────────────────┘    │  Collection)     │
+                                              └──────────────────┘
+```
+
+The architecture consists of three logical layers:
+- CLI Layer: Handles user input/output and command parsing
+- Business Logic Layer: Implements task operations and validation
+- Storage Layer: Maintains task data in memory during runtime
+
+## 2. Folder/File Structure
+
+The `/sp.plan` file itself is located at the project root as required.
+
+### Phase I Project Structure:
+```
+project-root/
+├── /sp.plan                     # This file (Phase I system design and plan)
+├── .specify/                    # Spec-Kit Plus configuration
+│   └── memory/
+│       └── constitution.md      # Project governance document
+├── specs/                       # Specifications directory
+│   ├── phase-1.md              # Phase I requirements specification
+│   └── plan-phase-1.md         # Phase I implementation plan
+├── history/                     # Prompt history records
+│   └── prompts/
+│       └── phase-1/            # Phase I related prompts
+├── src/                         # Source code directory
+│   ├── __init__.py             # Package initialization
+│   ├── main.py                 # Application entry point
+│   ├── cli/                    # CLI module
+│   │   ├── __init__.py
+│   │   ├── command_handler.py  # Command parsing and handling
+│   │   └── user_interface.py   # User input/output handling
+│   ├── business/               # Business logic module
+│   │   ├── __init__.py
+│   │   └── task_manager.py     # Task operations and validation
+│   └── data/                   # Data model module
+│       ├── __init__.py
+│       └── models.py           # Task data model definition
+├── tests/                       # Test directory
+│   └── test_todo_app.py        # Manual and automated tests
+└── README.md                   # Project documentation
+```
+
+## 3. Components & Modules
+
+### 3.1 CLI Module (`src/cli/`)
+**Responsibilities:**
+- Parse user commands from stdin
+- Format and display output to console
+- Validate command syntax before processing
+- Provide help system and usage information
+- Handle user interaction flow
+
+### 3.2 Task Manager Module (`src/business/task_manager.py`)
+**Responsibilities:**
+- Implement core task operations (create, read, update, delete)
+- Validate business rules and data integrity
+- Manage task status transitions (pending ↔ completed)
+- Handle task filtering and querying operations
+- Ensure data consistency across operations
+
+### 3.3 Data Model Module (`src/data/models.py`)
+**Responsibilities:**
+- Define Task entity structure and attributes
+- Implement data validation rules
+- Provide data access patterns
+- Support serialization/deserialization (in-memory only)
+
+## 4. Data Model
+
+### 4.1 Task Attributes
+Each Task entity will have the following attributes:
+- `id` (string): Unique identifier for the task (auto-generated)
+- `title` (string): Required title of the task
+- `description` (string): Optional detailed description of the task
+- `status` (string): Task status ("pending" or "completed")
+- `priority` (string): Task priority level ("low", "medium", "high")
+- `created_at` (datetime): Timestamp when the task was created
+- `due_date` (datetime): Optional due date for the task
+
+### 4.2 In-Memory Storage Structure
+- **Storage Type**: Dictionary/Map with task ID as key and Task object as value
+- **Access Pattern**: O(1) lookup by ID, O(n) iteration for filtering
+- **Lifecycle**: Exists only during application runtime, cleared on exit
+- **Thread Safety**: Single-threaded access (no concurrent operations)
+
+## 5. CLI Command Definitions
+
+### 5.1 Add Task Command
+- **Syntax**: `add "task title" [optional description] [priority] [due_date]`
+- **Description**: Creates a new task with the specified title and optional details
+- **Parameters**:
+  - title (required): Task title in quotes if multi-word
+  - description (optional): Task description in quotes if multi-word
+  - priority (optional): Priority level (low/medium/high, defaults to medium)
+  - due_date (optional): Due date in YYYY-MM-DD format
+
+### 5.2 List Tasks Command
+- **Syntax**: `list [status_filter] [priority_filter]`
+- **Description**: Displays all tasks or filtered subset
+- **Parameters**:
+  - status_filter (optional): "all", "pending", "completed" (defaults to all)
+  - priority_filter (optional): "low", "medium", "high", "all" (defaults to all)
+
+### 5.3 Update Task Command
+- **Syntax**: `update <task_id> [field=value] [field=value]...`
+- **Description**: Modifies existing task attributes
+- **Parameters**:
+  - task_id (required): ID of the task to update
+  - field=value (optional): One or more field-value pairs to update (title, description, status, priority, due_date)
+
+### 5.4 Delete Task Command
+- **Syntax**: `delete <task_id>`
+- **Description**: Removes the specified task from the system
+- **Parameters**:
+  - task_id (required): ID of the task to delete
+
+### 5.5 Additional Commands
+- `help [command]`: Display help information for all commands or specific command
+- `exit` or `quit`: Gracefully terminate the application
+- `complete <task_id>`: Mark task as completed
+- `pending <task_id>`: Mark completed task as pending again
+
+## 6. User Interaction Flow
+
+### 6.1 Application Startup
+1. Display welcome message and application information
+2. Show available commands summary
+3. Enter main command loop
+
+### 6.2 Command Processing Loop
+1. Display command prompt (`todo> `)
+2. Accept user input from stdin
+3. Parse command and parameters
+4. Validate command syntax and parameters
+5. Execute appropriate operation via business logic layer
+6. Format and display results to user
+7. Return to step 1 (command prompt)
+
+### 6.3 Application Exit
+1. Handle exit command or interrupt signal
+2. Display goodbye message
+3. Terminate application gracefully
+
+## 7. Error Handling
+
+### 7.1 Invalid Commands
+- **Scenario**: User enters unrecognized command
+- **Response**: Display "Unknown command. Type 'help' for available commands."
+- **Action**: Return to command prompt without terminating
+
+### 7.2 Missing Fields
+- **Scenario**: Required parameters missing from command
+- **Response**: Display specific error message indicating missing parameter
+- **Action**: Return to command prompt
+
+### 7.3 Out-of-Range Updates
+- **Scenario**: Invalid task ID, invalid status value, invalid priority level
+- **Response**: Display appropriate error message
+- **Action**: Return to command prompt without making changes
+
+### 7.4 General Error Handling
+- All errors must provide user-friendly messages
+- Errors must not crash the application
+- Error messages should suggest corrective actions when possible
+- Application must maintain operational state after errors
+
+## 8. Success Conditions
+
+### 8.1 Phase I Completion Criteria
+- [ ] All CLI commands execute successfully without crashes
+- [ ] Task management operations work as specified
+- [ ] Application handles errors gracefully
+- [ ] Performance remains acceptable with up to 1000 tasks
+- [ ] All Phase I constraints are strictly adhered to
+- [ ] No out-of-scope features are implemented
+
+### 8.2 Acceptance Criteria
+- **Functionality**: All required commands work as specified
+- **Usability**: Users can complete basic todo operations without documentation
+- **Reliability**: Error messages help users correct mistakes
+- **Compliance**: No persistent storage, web interface, or AI features implemented
+- **Performance**: Command execution completes within 1 second
+
+## 9. Testing Plan
+
+### 9.1 Manual Testing Suggestions
+- **Command Verification**: Test each CLI command with valid and invalid inputs
+- **Data Integrity**: Verify task data remains consistent during operations
+- **Error Handling**: Test all error scenarios and edge cases
+- **User Flow**: Complete end-to-end user scenarios
+- **Performance**: Test with large numbers of tasks (up to 1000)
+
+### 9.2 Automated Testing Considerations
+- Unit tests for individual components
+- Integration tests for component interactions
+- Command parsing validation tests
+- Data model validation tests
+- Error handling verification tests
+
+### 9.3 Verification Without Persistence
+- Test data integrity during application runtime
+- Verify in-memory operations work correctly
+- Confirm data is properly lost on application exit
+- Validate that no file/database operations are performed
+
+## 10. Notes
+
+### 10.1 Explicitly Out-of-Scope Features
+- **Database Integration**: No database connection or operations
+- **File Persistence**: No file-based storage or data export/import
+- **Web Interface**: No HTML, CSS, JavaScript, or web framework usage
+- **AI Chatbot**: No natural language processing or AI interaction
+- **User Authentication**: No user accounts or authentication systems
+- **Multi-user Support**: Single-user operation only
+- **Notifications**: No alerts, reminders, or notification systems
+- **API Endpoints**: No REST or GraphQL API development
+- **Orchestration**: No containerization or deployment tools
+- **Advanced UI**: No graphical user interface or desktop application
+
+### 10.2 Future Phase – Do Not Implement
+- **Phase II**: Full-stack web application with database persistence (future phase – do not implement)
+- **Phase III**: AI-powered todo chatbot (future phase – do not implement)
+- **Phase IV**: Local Kubernetes deployment (future phase – do not implement)
+- **Phase V**: Advanced cloud deployment with event-driven architecture (future phase – do not implement)
+
+### 10.3 Implementation Guidelines
+- Keep the design minimal and focused on Phase I requirements only
+- Do not introduce dependencies or features from future phases
+- Maintain strict adherence to in-memory, console-only constraints
+- Ensure all functionality is deterministic and testable
+- Focus on clean, maintainable code structure for future phases
